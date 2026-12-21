@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Security Guard Recruitment Checklist</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  body { font-family: Arial, sans-serif; background: #f4f4f4; margin: 0; padding: 20px; }
+  .container { max-width: 850px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+  h1 { color: #003399; text-align: center; margin-bottom: 5px; }
+  h2 { color: #cc0000; text-align: center; margin-top: 0; }
+  .info { text-align: center; margin-bottom: 20px; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+  th, td { border: 1px solid #ccc; padding: 10px; text-align: left; }
+  th { background: #003399; color: #fff; }
+  td.choice { text-align: center; white-space: nowrap; }
+  input[type="radio"] { transform: scale(1.3); margin: 0 8px; cursor: pointer; }
+  .btn { display: block; width: 100%; padding: 15px; background: #cc0000; color: #fff; font-size: 18px; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; }
+  .btn:hover { background: #a30000; }
+  .applicant-info { margin-bottom: 20px; }
+  .applicant-info label { display: block; margin: 8px 0 4px; font-weight: bold; }
+  .applicant-info input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>SECURITY GUARDS</h1>
+  <h2>RECRUITMENT CHECKLIST</h2>
+  <div class="info">Call: 0782510351</div>
+
+  <div class="applicant-info">
+    <label>Applicant Full Name:</label>
+    <input type="text" id="name" placeholder="Enter full name">
+    <label>Phone Number:</label>
+    <input type="text" id="phone" placeholder="Enter phone number">
+    <label>Date:</label>
+    <input type="date" id="date">
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px;">#</th>
+        <th>Requirement</th>
+        <th style="width:60px; text-align:center;">Yes</th>
+        <th style="width:60px; text-align:center;">No</th>
+      </tr>
+    </thead>
+    <tbody id="checklist-body"></tbody>
+  </table>
+
+  <button class="btn" onclick="generatePDF()">Generate PDF</button>
+</div>
+
+<script>
+  const requirements = [
+    "Own application letter [hand written]",
+    "Printed updated CV",
+    "Valid certificate of good conduct",
+    "2 recent coloured passport photos",
+    "Introduction letter from local area chief [preferably upcountry]",
+    "Recommendation letter from previous employer (if any)",
+    "Copy of National ID card",
+    "Must be between 23-40 yrs",
+    "Letters from 2 referees, copy of their ID and 1 must be a close relative",
+    "Copies of academic certificates [minimum KCSE Grade D]",
+    "Copies of NSSF, SHA, KRA and Bank account details (Family, Co-op, Equity, Kingdom)",
+    "Medical certificate from recognized GOK facility",
+    "Physically fit and height 5.8 for guards and 5.6 for Gaudette's",
+    "Sketch map to current residence and upcountry"
+  ];
+
+  const tbody = document.getElementById('checklist-body');
+
+  requirements.forEach((req, index) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${index + 1}</td>
+      <td>${req}</td>
+      <td class="choice"><input type="radio" name="item${index}" value="Yes"></td>
+      <td class="choice"><input type="radio" name="item${index}" value="No"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Draws a vector tick mark inside a box (works in all PDF viewers)
+  function drawTick(doc, x, y, size = 4) {
+    doc.setDrawColor(0, 128, 0);
+    doc.setLineWidth(0.8);
+    doc.line(x, y + size * 0.5, x + size * 0.4, y + size);
+    doc.line(x + size * 0.4, y + size, x + size, y);
+  }
+
+  // Draws an empty checkbox square
+  function drawBox(doc, x, y, size = 5) {
+    doc.setDrawColor(0, 0, 0);
+    doc.setLineWidth(0.3);
+    doc.rect(x, y - size + 1, size, size);
+  }
+
+  function generatePDF() {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const name = document.getElementById('name').value || 'N/A';
+    const phone = document.getElementById('phone').value || 'N/A';
+    const date = document.getElementById('date').value || new Date().toLocaleDateString();
+
+    let y = 20;
+    doc.setFontSize(16);
+    doc.setTextColor(0, 51, 153);
+    doc.text("SECURITY GUARDS RECRUITMENT CHECKLIST", 105, y, { align: "center" });
+    y += 8;
+    doc.setFontSize(11);
+    doc.setTextColor(204, 0, 0);
+    doc.text("Call: 0782510351", 105, y, { align: "center" });
+    y += 12;
+
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(10);
+    doc.text(`Applicant Name: ${name}`, 10, y);
+    y += 6;
+    doc.text(`Phone: ${phone}`, 10, y);
+    y += 6;
+    doc.text(`Date: ${date}`, 10, y);
+    y += 10;
+
+    // Table header
+    doc.setFillColor(0, 51, 153);
+    doc.setTextColor(255, 255, 255);
+    doc.rect(10, y, 190, 8, 'F');
+    doc.text("#", 12, y + 5.5);
+    doc.text("Requirement", 20, y + 5.5);
+    doc.text("Yes", 160, y + 5.5);
+    doc.text("No", 180, y + 5.5);
+    y += 8;
+
+    doc.setTextColor(0, 0, 0);
+    requirements.forEach((req, index) => {
+      const selected = document.querySelector(`input[name="item${index}"]:checked`);
+      const answer = selected ? selected.value : "Not Checked";
+
+      const lines = doc.splitTextToSize(`${index + 1}. ${req}`, 125);
+      const rowHeight = lines.length * 5 + 4;
+
+      if (y + rowHeight > 280) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.rect(10, y, 190, rowHeight);
+      doc.text(lines, 12, y + 5);
+
+      // Draw Yes and No boxes
+      const boxY = y + 3;
+      drawBox(doc, 158, boxY + 3);
+      drawBox(doc, 178, boxY + 3);
+
+      // Place a real vector tick in the selected box
+      if (answer === "Yes") {
+        drawTick(doc, 158.5, boxY + 1.2, 4);
+      } else if (answer === "No") {
+        drawTick(doc, 178.5, boxY + 1.2, 4);
+      }
+
+      y += rowHeight;
+    });
+
+    doc.save(`Checklist_${name.replace(/\s+/g, '_')}.pdf`);
+  }
+</script>
+
+</body>
+</html>
